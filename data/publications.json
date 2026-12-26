@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-31",
+  "updated": "2026-12-26",
   "items": [
     {
       "date": "2026-08-05",
@@ -37,9 +37,9 @@
       "authors": "Takaaki Ishii, Takaki Matsumoto, Kanta Nakano, Ryosuke Suda, Kentaroh Yoshida",
       "arxiv": "2412.19468",
       "category": "hep-th",
-      "journal": "",
-      "doi": "",
-      "source": "https://arxiv.org/abs/2412.19468"
+      "journal": "JHEP 07 (2025) 077",
+      "doi": "10.1007/JHEP07(2025)077",
+      "source": "https://doi.org/10.1007/JHEP07(2025)077"
     },
     {
       "date": "2023-05-02",

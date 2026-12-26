@@ -1,0 +1,12 @@
+import {readFile,writeFile,rename} from 'node:fs/promises';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {cvFromCSV} from './cv-data.mjs';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if(process.argv.length!==3) throw new Error('Usage: node scripts/sync-cv.mjs /path/to/private-export.csv');
+const items=cvFromCSV(await readFile(resolve(process.argv[2]),'utf8'));
+const updated=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dest=resolve(root,'data/cv.json');
+await writeFile(dest+'.tmp',JSON.stringify({updated,items},null,2)+'\n');
+await rename(dest+'.tmp',dest);
+console.log('Public CV entries:',items.length);

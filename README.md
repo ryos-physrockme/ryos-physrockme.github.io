@@ -3,7 +3,7 @@
 公開先: https://ryos-physrockme.github.io/
 
 須田亮介の個人サイト。
-日本語・英語の自己紹介と、論文・発表一覧を掲載する。
+日本語・英語の自己紹介、略歴、論文・発表一覧を掲載する。
 所属・学年は自己紹介、共通ヘッダー、フッターに掲載しない。
 研究関心は「場の理論・数理物理」と「AI for theoretical physics」を中心に、
 現象論および数学・物性物理・情報科学・工学との双方向の応用も含める。
@@ -21,8 +21,10 @@ npmパッケージのインストールやサーバー側のプログラムは�
 
 | ファイル | 役割 |
 | --- | --- |
-| `scripts/build.mjs` | 日英の本文・共通レイアウト・6ページの生成 |
+| `scripts/build.mjs` | 日英の本文・共通レイアウト・8ページの生成 |
 | `assets/site.css` | モバイル・印刷対応のスタイル |
+| `data/cv.json` | 公開が承認された略歴（学歴・教育活動・受賞・奨学金） |
+| `scripts/sync-cv.mjs` | 非公開CV台帳のCSVから公開用項目のみ抽出 |
 | `data/publications.json` | 論文の書誌情報 |
 | `data/talks.json` | Sheetsから取得した発表の保存済みデータ |
 | `data/sources.json` | 公開CSVの取得先、保存済みデータの取得日 |
@@ -42,12 +44,24 @@ node scripts/build.mjs
 node --test tests/*.test.mjs
 ```
 
-生成された `index.html`, `en/`, `achievements/`, `card/` もGitにコミットする。
+生成された `index.html`, `en/`, `achievements/`, `cv/`, `card/` もGitにコミットする。
 ページ間リンクとCSS・スクリプトのURLには、共通の内容ハッシュをクエリとして付ける。
 更新後に以前のページがブラウザのキャッシュから表示されるのを避けるためのもの。
 ブックマークなどから開いた古いページ自体が残っている場合は、再読み込みで最新版に切り替える。
 GitHub Pagesは `main` ブランチのルートを配信する構成。`.nojekyll` でJekyll処理を無効にする。
 公開先設定: Settings → Pages → Deploy from a branch → main / (root)。
+
+## 略歴（CV）の更新
+
+非公開の台帳から「CV台帳」タブをCSVとしてダウンロードし、公開用のJSONを生成する。
+
+```bash
+node scripts/sync-cv.mjs /path/to/private-export.csv
+node scripts/build.mjs
+node --test tests/*.test.mjs
+```
+
+「公開」が「公開」の行だけを対象とし、区分・公開開始・公開終了・掲載文（日本語・英語）以外を出力しない。開始・終了日は公開用の年・年月・年度（例: FY2021）に限る。台帳本体、日単位の履歴、非公開の職歴、根拠資料、個人情報を公開リポジトリに入れない。公開用の掲載文もコミット前に必ず確認する。CV台帳の共有設定は非公開のまま維持する。
 
 ## Google Sheets
 

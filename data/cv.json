@@ -1,0 +1,61 @@
+{
+  "updated": "2026-12-26",
+  "items": [
+    {
+      "category": "education",
+      "start": "2024-04",
+      "end": "現在",
+      "ja": "埼玉大学大学院 理工学研究科 理工学専攻 物質科学コース 博士後期課程",
+      "en": "Doctoral program in Science and Engineering, Material Science Course, Saitama University"
+    },
+    {
+      "category": "honors",
+      "start": "2024",
+      "end": "",
+      "ja": "日本学生支援機構（JASSO）第一種奨学金 特に優れた業績による返還免除（修士課程・全額）",
+      "en": "JASSO Type I Scholarship: full repayment exemption for particularly outstanding achievements (master’s program)"
+    },
+    {
+      "category": "education",
+      "start": "2022-04",
+      "end": "2024-03",
+      "ja": "埼玉大学大学院 理工学研究科 物質科学専攻 博士前期課程",
+      "en": "Master's program in Material Science, Graduate School of Science and Engineering, Saitama University"
+    },
+    {
+      "category": "teaching",
+      "start": "2022-04",
+      "end": "2024-03",
+      "ja": "埼玉大学大学院 理工学研究科 ティーチング・アシスタント",
+      "en": "Teaching Assistant, Graduate School of Science and Engineering, Saitama University"
+    },
+    {
+      "category": "teaching",
+      "start": "2022-04",
+      "end": "2024-03",
+      "ja": "埼玉大学大学院 理工学研究科 「科学者の芽育成プログラム」「HiGEPS」「HiSEP」企画運営補助",
+      "en": "Planning and organizational support for science education programs (科学者の芽育成プログラム, HiGEPS, HiSEP), Graduate School of Science and Engineering, Saitama University"
+    },
+    {
+      "category": "honors",
+      "start": "2022",
+      "end": "",
+      "ja": "埼玉大学 理学部長賞（令和3年度）",
+      "en": "Dean’s Award, Faculty of Science, Saitama University (FY2021)"
+    },
+    {
+      "category": "honors",
+      "start": "FY2021",
+      "end": "",
+      "ja": "公益財団法人エフテック奨学財団 給付奨学生採用",
+      "en": "Scholarship recipient, F-TECH Scholarship Foundation"
+    },
+    {
+      "category": "education",
+      "start": "2018-04",
+      "end": "2022-03",
+      "ja": "埼玉大学 理学部 物理学科",
+      "en": "Undergraduate program, Department of Physics, Faculty of Science, Saitama University"
+    }
+  ]
+}

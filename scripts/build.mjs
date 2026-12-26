@@ -4,6 +4,7 @@ import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {escapeHTML as e,isoDate,newestFirst,publicationHTML,talkHTML} from '../assets/records.mjs';
 import {cardHTML} from './card.mjs';
+import {cvDate} from './cv-data.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = async name => JSON.parse(await readFile(resolve(root, `data/${name}.json`),'utf8'));
@@ -11,9 +12,10 @@ const papers = await read('publications');
 const talks = await read('talks');
 const sources = await read('sources');
 const card = await read('card');
+const cv = await read('cv');
 // Use a shared content version so navigation does not reuse older page caches.
 const versionFiles = ['scripts/build.mjs','assets/site.css','assets/favicon.svg','assets/achievements.mjs','assets/records.mjs',
-  'data/publications.json','data/talks.json','data/sources.json','data/card.json',
+  'data/publications.json','data/talks.json','data/sources.json','data/card.json','data/cv.json','scripts/cv-data.mjs',
   'scripts/card.mjs','assets/card.css','assets/card.mjs','assets/card-website.svg','assets/card-email.svg','assets/ryosuke-suda-card.png',
   'assets/math.mjs'];
 const versionHash = createHash('sha256');
@@ -35,7 +37,7 @@ const profileLinks = profiles.map(([name,url]) => `<a href="${url}" rel="noopene
 
 const content = {
   ja: {
-    home:'自己紹介', achievements:'論文・発表', contact:'連絡先', skip:'本文へ',
+    home:'自己紹介', cv:'略歴', education:'学歴', teaching:'教育活動', honors:'受賞・奨学金', achievements:'論文・発表', contact:'連絡先', skip:'本文へ',
     name:'須田 亮介', otherName:'Ryosuke Suda',
     intro:'素粒子論と場の理論を中心に研究しています。理論の数理的な構造から、模型構築や現象論まで関心があります。',
     research:'研究関心',
@@ -58,10 +60,10 @@ const content = {
     achievementsIntro:'論文・プレプリントと、学会・研究会での発表を掲載しています。',
     search:'キーワード', placeholder:'題目・共著者・研究会名', type:'発表種別', allType:'すべて',
     oral:'口頭発表', poster:'ポスター発表', year:'年', allYear:'すべての年',
-    updated:'更新：2026年10月31日'
+    updated:'更新：2026年12月26日'
   },
   en: {
-    home:'About', achievements:'Publications & talks', contact:'Contact', skip:'Skip to content',
+    home:'About', cv:'CV', education:'Education', teaching:'Teaching & outreach', honors:'Honors & scholarships', achievements:'Publications & talks', contact:'Contact', skip:'Skip to content',
     name:'Ryosuke Suda', otherName:'須田 亮介',
     intro:'My research centers on particle physics and field theory. My interests range from the mathematical structure of theories to model building and particle phenomenology.',
     research:'Research interests',
@@ -85,18 +87,20 @@ const content = {
     achievementsIntro:'Publications, preprints, and presentations at conferences and workshops. Presentation titles are shown in their original language.',
     search:'Search', placeholder:'Title, author, or event', type:'Presentation type', allType:'All types',
     oral:'Talk', poster:'Poster', year:'Year', allYear:'All years',
-    updated:'Updated: 31 October 2026'
+    updated:'Updated: 26 December 2026'
   }
 };
 
-for (const lang of ['ja','en']) for (const page of ['home','achievements']) {
-  const t = content[lang], isHome = page === 'home';
-  const route = `${lang==='en'?'en/':''}${isHome?'':'achievements/'}index.html`;
+for (const lang of ['ja','en']) for (const page of ['home','cv','achievements']) {
+  const t = content[lang], isHome = page === 'home', isCV = page === 'cv', isAchievements = page === 'achievements';
+  const subdir = isHome ? '' : page+'/';
+  const route = `${lang==='en'?'en/':''}${subdir}index.html`;
   const depth = route.split('/').length - 1;
   const base = '../'.repeat(depth) || './';
   const home = base + (lang==='en'?'en/':'') + 'index.html' + version;
   const achievements = base + (lang==='en'?'en/':'') + 'achievements/index.html' + version;
-  const other = base + (lang==='ja'?'en/':'') + (isHome?'':'achievements/') + 'index.html' + version;
+  const other = base + (lang==='ja'?'en/':'') + subdir + 'index.html' + version;
+  const cvLink = base + (lang==='en'?'en/':'')+'cv/index.html'+version;
   const contact = `
     <div id="contact" class="contact" aria-label="${t.contact}">
       <p>Email: <a class="email" href="mailto:${email}">${email}</a></p>
@@ -151,7 +155,26 @@ for (const lang of ['ja','en']) for (const page of ['home','achievements']) {
       <ol id="talk-list" class="records">${talks.items.map(p => talkHTML(p,lang)).join('\n')}</ol>
       <p class="empty" id="empty" hidden>${lang==='ja'?'該当する発表はありません。':'No matching presentations.'}</p>
     </section>`;
-  const title = `${isHome?'':t.achievements+' | '}須田亮介 / Ryosuke Suda`;
+  const cvBody = `
+    <div class="page-heading">
+      <h1>${lang==='ja'?'略歴':'Curriculum vitae'}</h1>
+      <nav class="jump-links" aria-label="${lang==='ja'?'ページ内移動':'On this page'}">
+        ${['education','teaching','honors'].map(k=>`<a href="#${k}">${t[k]}</a>`).join('')}
+        <a href="${achievements}">${t.achievements}</a>
+      </nav>
+    </div>
+    ${['education','teaching','honors'].map(k=>`<section class="section" id="${k}" aria-labelledby="${k}-title">
+      <h2 id="${k}-title">${t[k]}</h2>
+      <ol class="records cv-records">${cv.items.filter(item=>item.category===k).map(item=>`<li class="record">
+        <div class="record-date">${e(cvDate(item,lang))}</div>
+        <div class="record-body"><h3>${e(item[lang])}</h3></div>
+      </li>`).join('\n')}</ol>
+    </section>`).join('\n')}
+    <section class="section" aria-labelledby="research-records-title">
+      <h2 id="research-records-title">${t.achievements}</h2>
+      <p><a href="${achievements}">${t.all}</a></p>
+    </section>`;
+  const title = `${isHome?'':(isCV?t.cv:t.achievements)+' | '}須田亮介 / Ryosuke Suda`;
   const html = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -174,14 +197,15 @@ for (const lang of ['ja','en']) for (const page of ['home','achievements']) {
       ${!isHome?`<p class="site-name"><a href="${home}">Ryosuke Suda</a></p>`:''}
       <nav class="nav" aria-label="${lang==='ja'?'メインナビゲーション':'Main navigation'}">
         <a href="${home}"${isHome?' aria-current="page"':''}>${t.home}</a>
-        <a href="${achievements}"${!isHome?' aria-current="page"':''}>${t.achievements}</a>
+        <a href="${cvLink}"${isCV?' aria-current="page"':''}>${t.cv}</a>
+        <a href="${achievements}"${isAchievements?' aria-current="page"':''}>${t.achievements}</a>
         <a class="language" href="${other}" lang="${lang==='ja'?'en':'ja'}" hreflang="${lang==='ja'?'en':'ja'}">${lang==='ja'?'English':'日本語'}</a>
       </nav>
     </header>
-    <main id="main">${isHome?homeBody:achievementsBody}</main>
+    <main id="main">${isHome?homeBody:isCV?cvBody:achievementsBody}</main>
     <footer class="site-footer"><p>${t.updated}</p></footer>
   </div>
-  ${isHome?`<script type="module" src="${base}assets/math.mjs${version}"></script>`:`<script id="saved-data" type="application/json">${JSON.stringify({talks:talks.items,papers:papers.items,sources}).replaceAll('<','\\u003c')}</script>
+  ${!isAchievements?`<script type="module" src="${base}assets/math.mjs${version}"></script>`:`<script id="saved-data" type="application/json">${JSON.stringify({talks:talks.items,papers:papers.items,sources}).replaceAll('<','\\u003c')}</script>
   <script type="module" src="${base}assets/achievements.mjs${version}"></script>`}
 </body>
 </html>\n`;
@@ -193,4 +217,4 @@ for (const lang of ['ja','en']) {
   await mkdir(dirname(route), {recursive:true});
   await writeFile(route, cardHTML(card, lang, version));
 }
-console.log(`Built 6 pages: ${papers.items.length} publications, ${talks.items.length} presentations, bilingual business card.`);
+console.log(`Built 8 pages: ${papers.items.length} publications, ${talks.items.length} presentations, bilingual business card.`);
